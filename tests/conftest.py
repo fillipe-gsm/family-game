@@ -2,7 +2,9 @@ from collections.abc import Iterator
 
 import peewee as pw
 import pytest
+from webtest import TestApp
 
+from family_game.app import create_app
 from family_game.models.group import Group
 from family_game.models.group_room_score import GroupRoomScore
 from family_game.models.question import Question
@@ -22,3 +24,9 @@ def tmp_db() -> Iterator[pw.SqliteDatabase]:
 
     TEST_DB.drop_tables(MODELS)
     TEST_DB.close()
+
+
+@pytest.fixture
+def tst_app() -> TestApp:
+    app = create_app()
+    return TestApp(app)

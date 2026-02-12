@@ -1,0 +1,216 @@
+:root {
+    /* 60‑30‑10 Color System */
+    --color-dominant:  hsl(200 14% 96%);
+    --color-dominant-hover:  hsl(200 14% 76%);
+    --color-secondary: hsl(214 16% 20%);
+    --color-accent:    hsl(216 25% 47%);
+    --color-accent-hover:    hsl(216 25% 27%);
+
+    /* Text Colors */
+    --text-on-dominant: hsl(214 16% 20%);   /* same as --color‑secondary */
+    --text-on-secondary: hsl(0   0% 100%);   /* white */
+    --text-on-accent: hsl(0   0% 100%);   /* white */
+    --text-on-accent-hover: hsl(0 0% 80%);   /* darker white */
+
+    --link-color:        hsl(216 25% 47%);   /* same as --color‑accent */
+
+    /* Good size of elements that could be clicked or easily viewed */
+    --clickable-size: 3rem;
+
+    /* Good margin between each element and its one below */
+    --margin-bottom: 2rem;
+}
+
+
+*,
+*:after,
+*:before {
+    box-sizing: inherit;
+}
+
+html {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--color-dominant);
+    color: var(--text-on-dominant);
+    font-size: 1.2rem;
+}
+
+/* Remove underline from links and make them naturally darker when hovered */
+a {
+    text-decoration: none;
+}
+a:hover {
+    filter: brightness(80%);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: var(--clickable-size);
+
+    background-color: var(--color-secondary);
+    padding: 0 1rem;
+    color: var(--text-on-secondary);
+}
+
+
+/* Icons */
+.icon-container {
+    /* Make it flex so they can have text and icons if required */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+}
+.icon {
+    height: calc(0.9*var(--clickable-size));
+    width: calc(0.9*var(--clickable-size));
+    /* Make the icons automatically inherit the text color with this `currentColor` */
+    background-color: currentColor;
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%;
+}
+
+.icon-score {
+    mask-image: url("../assets/icons/scoreboard.svg");
+}
+.icon-group {
+    mask-image: url("../assets/icons/users-group.svg");
+}
+
+/* Buttons */
+.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: var(--clickable-size);
+    width: 100%;
+    font-size: 1.2rem;
+    margin-bottom: var(--margin-bottom);
+
+    border-style: solid;
+    border-color: inherit;
+    border-radius: 0.4rem;
+}
+
+.button--primary {
+    background-color: var(--color-accent);
+    color: var(--text-on-accent);
+}
+
+.button--secondary {
+    background-color: var(--color-dominant);
+    color: var(--text-on-dominant);
+    border-color: var(--text-on-dominant);
+}
+.button--secondary:hover {
+    background-color: var(--color-dominant-hover);
+}
+
+.main {
+    height: 100vh;
+    width: 90%;
+    margin: 0 auto;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.title {
+    margin-bottom: var(--margin-bottom);
+}
+
+.groups__link {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    height: var(--clickable-size);
+    width: 8rem;
+    border-radius: 0.3rem;
+
+    margin-bottom: var(--margin-bottom);
+
+    cursor: pointer;
+
+    color: var(--text-on-accent);
+    /* It is a link but I want it to look like a rectangle with the group's color */
+    text-decoration: none;
+}
+.groups__link:hover {
+    color: var(--text-on-accent-hover);
+}
+
+
+.form {
+    /* display: flex; */
+    /* justify-content: center; */
+    text-indent: center;
+    margin-bottom: var(--margin-bottom);
+}
+
+.label {
+    display: block;
+    margin-bottom: var(--margin-bottom);
+}
+
+.input--text {
+    height: var(--clickable-size);
+    width: 100%;
+    font-size: 1.2rem;
+    background-color: transparent;
+    border-radius: 0.4rem;
+    border: 0.1rem solid var(--color-accent);
+    padding: 0.6rem 0.7rem;
+}
+.input--text:focus {
+    border-color: var(--color-accent-hover);
+    outline: none;
+}
+
+.input--text.invalid {
+    /* An exception in the color pallete to represent a wrong answer */
+    border-color: red;
+}
+
+/* The incorrect text indicator is always invisible, unless the input text has a .invalid class */
+.input-text ~ .invalid-answer {
+    display: none;
+}
+.input--text.invalid ~ .invalid-answer {
+    display: block;
+    color: red;
+}
+
+.input--submit {
+    height: var(--clickable-size);
+    width: 100%;
+    font-size: 1.2rem;
+    border-radius: 0.4rem;
+
+    background-color: var(--color-accent);
+    color: var(--text-on-accent);
+    margin-top: var(--margin-bottom);
+}
+
+.hint {
+    width: 100%;
+}
+
+.hint__title {
+    cursor: pointer;
+    height: var(--clickable-size);
+    /* display: flex; */
+    /* align-items: center; */
+}
+
+.hint__body {
+    font-size: 0.8rem;
+}

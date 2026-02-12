@@ -1,0 +1,68 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from bottle import TEMPLATE_PATH, Bottle, abort, hook, static_file, template
+
+from config import settings
+from family_game.models.base_model import db
+from family_game.models.group import Group
+from family_game.models.room import Room
+
+if TYPE_CHECKING:
+    from bottle import HTTPError
+
+BASE_DIR = Path(__file__).parent
+# Append the path where the templates are
+TEMPLATE_PATH.append(str(BASE_DIR / "templates"))
+
+
+def init_db() -> None:
+    db.init(settings.database_name)
+    db.create_tables([Group, Room])
+
+
+def create_app() -> Bottle:
+    app = Bottle()
+
+    @hook("before_request")
+    def _connect_db():
+        db.connect()
+
+    @hook("after_request")
+    def _close_db():
+        if not db.is_closed():
+            db.close()
+
+    @app.route("/static/<filepath:path>")
+    def server_static(filepath: str):
+        """Route to serve static content"""
+        return static_file(filepath, root=str(BASE_DIR / "static"))
+
+    @app.error(404)
+    def error404(error: HTTPError):
+        """Generic page when trying to reach something that does not exist"""
+        return template("error404.tpl")
+
+    @app.route("/room/<room_uuid>", name="room")
+    def room_url(room_uuid: str):
+        groups = Group.select()
+        no_groups = groups.count() == 0
+
+        try:
+            room = Room.get(Room.uuid == room_uuid)
+        except Room.DoesNotExist:
+            abort(404)
+
+        return template(
+            "room.tpl", title=room.name, groups=groups, no_groups=no_groups
+        )
+
+    return app
+
+
+if __name__ == "__main__":
+    app = create_app()
+    init_db()
+    app.run(debug=True)

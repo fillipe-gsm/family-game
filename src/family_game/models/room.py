@@ -20,9 +20,9 @@ class Room(BaseModel):
         return f"name={self.name}; uuid={self.uuid}"
 
     @staticmethod
-    def get_by_uuid_or_404(uuid: str) -> Room:
+    def get_by_uuid_or_404(room_uuid: str) -> Room:
         """Get a room by uuid or raise an 404 error"""
         try:
-            return Room.get(Room.uuid == uuid)
+            return Room.get(Room.uuid == room_uuid)
         except Room.DoesNotExist:
             abort(404)

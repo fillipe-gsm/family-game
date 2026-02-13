@@ -1,6 +1,9 @@
+from __future__ import annotations
+
 from uuid import uuid4
 
 import peewee as pw
+from bottle import abort
 
 from family_game.models.base_model import BaseModel
 
@@ -15,3 +18,11 @@ class Room(BaseModel):
 
     def __str__(self) -> str:
         return f"name={self.name}; uuid={self.uuid}"
+
+    @staticmethod
+    def get_by_uuid_or_404(uuid: str) -> Room:
+        """Get a room by uuid or raise an 404 error"""
+        try:
+            return Room.get(Room.uuid == uuid)
+        except Room.DoesNotExist:
+            abort(404)

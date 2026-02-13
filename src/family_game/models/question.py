@@ -1,6 +1,9 @@
+from __future__ import annotations
+
 from uuid import uuid4
 
 import peewee as pw
+from bottle import abort
 
 from family_game.models.base_model import BaseModel
 from family_game.models.room import Room
@@ -11,7 +14,15 @@ class Question(BaseModel):
     title = pw.CharField(help_text="Question statement")
     answer = pw.CharField(help_text="Acceptable answer")
     hint = pw.TextField(help_text="Hint showing where the answer can be found")
-    uuid = pw.UUIDField(unique=True, default=uuid4)
+    uuid = pw.UUIDField(unique=True, default=uuid4, index=True)
 
     def __str__(self) -> str:
         return f"Room: {self.room}, Title={self.title}"
+
+    @staticmethod
+    def get_by_uuid_or_404(question_uuid: str) -> Question:
+        """Get a question by uuid or raise an 404 error"""
+        try:
+            return Question.get(Question.uuid == question_uuid)
+        except Question.DoesNotExist:
+            abort(404)

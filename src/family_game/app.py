@@ -3,11 +3,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from bottle import TEMPLATE_PATH, Bottle, abort, hook, static_file, template
+from bottle import TEMPLATE_PATH, Bottle, hook, request, static_file, template
 
 from config import settings
 from family_game.models.base_model import db
 from family_game.models.group import Group
+from family_game.models.group_room_score import GroupRoomScore
 from family_game.models.room import Room
 
 if TYPE_CHECKING:
@@ -50,6 +51,19 @@ def create_app() -> Bottle:
     def error404(error: HTTPError):
         """Generic page when trying to reach something that does not exist"""
         return template("error404.tpl")
+
+    @app.route("/group/<group_id:int>", name="group")
+    def group_url(group_id: int):
+        """Shows current data about group"""
+        group = Group.get_by_id_or_404(group_id)
+
+        return render(
+            "group.tpl",
+            title=group.name,
+            group=group,
+            group_scores=group.on_going_group_scores(),
+            desired_score_per_room=settings.desired_score_per_room,
+        )
 
     @app.route("/room/<room_uuid>", name="room")
     def room_url(room_uuid: str):

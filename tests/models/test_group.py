@@ -35,7 +35,7 @@ def test_get_on_going_group_scores(tmp_db):
 
     group_room1_score = GroupRoomScore.create(group=group, room=room1, score=1)
     group_room2_score = GroupRoomScore.create(group=group, room=room2, score=5)
-    group_room3_score = GroupRoomScore.create(group=group, room=room3, score=0)
+    GroupRoomScore.create(group=group, room=room3, score=0)
 
     on_going_group_scores = set(group.on_going_group_scores())
 

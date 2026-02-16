@@ -8,10 +8,11 @@ from family_game.app import create_app
 from family_game.models.group import Group
 from family_game.models.group_room_score import GroupRoomScore
 from family_game.models.question import Question
+from family_game.models.question_group import QuestionGroup
 from family_game.models.room import Room
 
 TEST_DB = pw.SqliteDatabase(":memory:")
-MODELS = (Group, Room, GroupRoomScore, Question)
+MODELS = (Group, Room, GroupRoomScore, Question, QuestionGroup)
 
 
 @pytest.fixture

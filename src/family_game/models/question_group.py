@@ -1,0 +1,19 @@
+import peewee as pw
+
+from family_game.models.base_model import BaseModel
+from family_game.models.group import Group
+from family_game.models.question import Question
+
+
+class QuestionGroup(BaseModel):
+    """Stores whether a group answered a question correctly"""
+
+    question = pw.ForeignKeyField(Question)
+    group = pw.ForeignKeyField(Group)
+    answered_correctly = pw.BooleanField(default=False)
+
+    def __str__(self) -> str:
+        return (
+            f"Question: {self.question}, Group: {self.group}, "
+            f"Answered correctly? {self.answered_correctly}"
+        )

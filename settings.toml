@@ -1,1 +1,2 @@
 database_name = "game.db"
+desired_score_per_room = 5

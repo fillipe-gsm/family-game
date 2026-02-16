@@ -11,7 +11,7 @@ class GroupRoomScore(BaseModel):
     This is always initialized as zero for all pairs of groups,rooms.
     """
 
-    group = pw.ForeignKeyField(Group)
+    group = pw.ForeignKeyField(Group, backref="group_scores")
     room = pw.ForeignKeyField(Room)
     score = pw.IntegerField(default=0)
 

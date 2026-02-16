@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 import peewee as pw
@@ -7,6 +8,9 @@ from bottle import abort
 
 from family_game.models.base_model import BaseModel
 from family_game.models.room import Room
+
+if TYPE_CHECKING:
+    from family_game.models.group import Group
 
 
 class Question(BaseModel):
@@ -26,3 +30,21 @@ class Question(BaseModel):
             return Question.get(Question.uuid == question_uuid)
         except Question.DoesNotExist:
             abort(404)
+
+    @staticmethod
+    def unanswered_questions(room: Room, group: Group):
+        """
+        Filter all questions that were not answered correctly yet in this room
+        by a group
+        """
+        from family_game.models.question_group import QuestionGroup
+
+        subquery = QuestionGroup.select(QuestionGroup.id).where(
+            (QuestionGroup.question == Question.id)
+            & (QuestionGroup.group == group)
+            & (QuestionGroup.answered_correctly)
+        )
+
+        return Question.select().where(
+            (Question.room == room) & (~pw.fn.EXISTS(subquery))
+        )

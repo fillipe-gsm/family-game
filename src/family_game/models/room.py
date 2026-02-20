@@ -5,7 +5,9 @@ from uuid import uuid4
 import peewee as pw
 from bottle import abort
 
+from config import settings
 from family_game.models.base_model import BaseModel
+from family_game.models.group import Group
 
 
 class Room(BaseModel):
@@ -26,3 +28,17 @@ class Room(BaseModel):
             return Room.get(Room.uuid == room_uuid)
         except Room.DoesNotExist:
             abort(404)
+
+    @staticmethod
+    def unbeated_rooms_by_group(group: Group):
+        """Filter out all rooms that were beaten by a given group"""
+        # Local import to prevent circular imports
+        from family_game.models.group_room_score import GroupRoomScore
+
+        subquery = GroupRoomScore.select(GroupRoomScore.id).where(
+            (GroupRoomScore.room == Room.id)
+            & (GroupRoomScore.group == group)
+            & (GroupRoomScore.score >= settings.desired_score_per_room)
+        )
+
+        return Room.select().where(~pw.fn.EXISTS(subquery))

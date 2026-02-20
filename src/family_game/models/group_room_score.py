@@ -1,5 +1,6 @@
 import peewee as pw
 
+from config import settings
 from family_game.models.base_model import BaseModel
 from family_game.models.group import Group
 from family_game.models.room import Room
@@ -17,3 +18,6 @@ class GroupRoomScore(BaseModel):
 
     def __str__(self) -> str:
         return f"Group: {self.group}, Room: {self.room}, Score: {self.score}"
+
+    def room_is_beaten_by_group(self) -> bool:
+        return self.score >= settings.desired_score_per_room

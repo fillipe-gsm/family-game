@@ -81,12 +81,9 @@ def create_app() -> Bottle:
         groups = Group.select()
         no_groups = groups.count() == 0
 
-        try:
-            room = Room.get(Room.uuid == room_uuid)
-        except Room.DoesNotExist:
-            abort(404)
+        room = Room.get_by_uuid_or_404(room_uuid)
 
-        return template(
+        return render(
             "room.tpl", title=room.name, groups=groups, no_groups=no_groups
         )
 

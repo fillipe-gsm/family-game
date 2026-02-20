@@ -113,6 +113,48 @@ def create_app() -> Bottle:
         )
         redirect(question_url)
 
+    @app.get(
+        "/room/<room_uuid>/group/<group_id:int>/next-room",
+        name="room_next_group",
+    )
+    def group_next_room(room_uuid: str, group_id: int):
+        """Return view with next room
+
+        Check if a room has been beaten (the score is equal to the required).
+        If so, return the view showing a hint to a next unbeated room.
+        Otherwise, redirect to a next question
+        """
+        room = Room.get_by_uuid_or_404(room_uuid)
+        group = Group.get_by_id_or_404(group_id)
+        group_room_score, _ = GroupRoomScore.get_or_create(
+            room=room, group=group
+        )
+
+        if not group_room_score.room_is_beaten_by_group():
+            next_question_url = app.get_url(
+                "room_group_next_question",
+                room_uuid=room_uuid,
+                group_id=group_id,
+            )
+            redirect(next_question_url)
+
+        unbeated_rooms = Room.unbeated_rooms_by_group(group)
+
+        if not unbeated_rooms:
+            # TODO: Redirect to page where group won
+            pass
+
+        unbeated_room = choice(unbeated_rooms)
+        return render(
+            "room_is_beaten_by_group.tpl",
+            title=f"Sala vencida: {room.name}",
+            room=room,
+            group=group,
+            group_room_score=group_room_score,
+            desired_score_per_room=settings.desired_score_per_room,
+            next_room=unbeated_room,
+        )
+
     return app
 
 

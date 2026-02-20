@@ -1,14 +1,25 @@
 from __future__ import annotations
 
 from pathlib import Path
+from random import choice
 from typing import TYPE_CHECKING
 
-from bottle import TEMPLATE_PATH, Bottle, hook, request, static_file, template
+from bottle import (
+    TEMPLATE_PATH,
+    Bottle,
+    hook,
+    redirect,
+    request,
+    static_file,
+    template,
+)
 
 from config import settings
 from family_game.models.base_model import db
 from family_game.models.group import Group
 from family_game.models.group_room_score import GroupRoomScore
+from family_game.models.question import Question
+from family_game.models.question_group import QuestionGroup
 from family_game.models.room import Room
 
 if TYPE_CHECKING:
@@ -78,6 +89,32 @@ def create_app() -> Bottle:
         return template(
             "room.tpl", title=room.name, groups=groups, no_groups=no_groups
         )
+
+    @app.get(
+        "/room/<room_uuid>/group/<group_id:int>/next-question",
+        name="room_group_next_question",
+    )
+    def group_room_next_question(room_uuid: str, group_id: int):
+        """
+        This route picks, for a given group and room, all unanswered questions
+        and return a random one.
+        Notice later it simply redirects to the `room_group_question` route.
+        """
+        room = Room.get_by_uuid_or_404(room_uuid)
+        group = Group.get_by_id_or_404(group_id)
+
+        # TODO: what to do when there is no unaswered question?
+        unanswered_question = choice(
+            Question.unanswered_questions(room, group)
+        )
+
+        question_url = app.get_url(
+            "room_group_question",
+            room_uuid=room_uuid,
+            group_id=group_id,
+            question_uuid=unanswered_question.uuid,
+        )
+        redirect(question_url)
 
     return app
 

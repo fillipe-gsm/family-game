@@ -126,10 +126,17 @@ def create_app() -> Bottle:
         """
         room = Room.get_by_uuid_or_404(room_uuid)
         group = Group.get_by_id_or_404(group_id)
+
+        if group.has_won():
+            group_url = app.get_url("group", group_id=group.id)
+            redirect(group_url)
+
         group_room_score, _ = GroupRoomScore.get_or_create(
             room=room, group=group
         )
 
+        # If the current room is still on-going, just redirect to a random
+        # question in it
         if not group_room_score.room_is_beaten_by_group():
             next_question_url = app.get_url(
                 "room_group_next_question",
@@ -139,10 +146,12 @@ def create_app() -> Bottle:
             redirect(next_question_url)
 
         unbeated_rooms = Room.unbeated_rooms_by_group(group)
-
         if not unbeated_rooms:
-            # TODO: Redirect to page where group won
-            pass
+            # If there are no unbeated rooms and the group did not win as
+            # checked before, this means I have a mismatch in the number of
+            # rooms and the desired number of rooms. I'll just raise an error
+            # in this case
+            raise ValueError("Mismatch in existing and target number of rooms")
 
         unbeated_room = choice(unbeated_rooms)
         return render(

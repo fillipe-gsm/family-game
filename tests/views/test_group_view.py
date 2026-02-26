@@ -1,3 +1,4 @@
+from config import settings
 from family_game.models.group import Group
 from family_game.models.group_room_score import GroupRoomScore
 from family_game.models.room import Room
@@ -29,3 +30,39 @@ def test_group_solved_some_rooms(tmp_db, tst_app):
 
     assert str(group_room1_score.score) in response
     assert str(group_room2_score.score) in response
+
+    win_alert_container = response.html.find(class_="win-alert")
+    assert win_alert_container is None, (
+        "sanity check: we have no congratulations container"
+    )
+
+
+def test_group_has_won(tmp_db, tst_app):
+    """"""
+    group = Group.create(name="white", color="#ffffff")
+
+    rooms = [
+        Room(name=f"room {i}") for i in range(settings.desired_rooms_to_win)
+    ]
+    Room.bulk_create(rooms)
+
+    # I have to query the created rooms as the `rooms` object do not have
+    # proper ids
+    created_rooms = Room.select()
+    group_room_scores = [
+        GroupRoomScore(
+            group=group, room=room, score=settings.desired_score_per_room
+        )
+        for room in created_rooms
+    ]
+    GroupRoomScore.bulk_create(group_room_scores)
+
+    # When loading the page, since the group has beaten the required number of
+    # rooms, it should see a winning message
+    response = tst_app.get(f"/group/{group.id}")
+
+    win_alert_container = response.html.find(class_="win-alert")
+    assert win_alert_container, (
+        "sanity check: we have a congratulations container"
+    )
+    assert group.name in win_alert_container.text

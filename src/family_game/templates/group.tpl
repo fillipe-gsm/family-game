@@ -10,6 +10,13 @@
 </header>
 
 <main class="main">
+	<!-- Show win message if the group won -->
+	% if group.has_won():
+	<div class="win-alert">
+		<h2>Parabéns, o grupo {{group.name}} venceu todas as salas!</h2>
+		<small>Corra para ser o primeiro a ganhar o prêmio.</small>
+	</div>
+	% end
 	<!-- Show only the scores for the rooms that have nonzero score, otherwise they would know which rooms to go next -->
 	<p>Pontuação:</p>
 	<ul>

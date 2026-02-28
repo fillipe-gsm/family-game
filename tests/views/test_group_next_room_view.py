@@ -24,7 +24,7 @@ def test_show_next_room_view(tmp_db, tst_app):
     next_room = Room.create(name="Bathroom", hint="Where people pee")
 
     url = tst_app.app.get_url(
-        "room_next_group", room_uuid=room.uuid, group_id=group.id
+        "group_next_room", room_uuid=room.uuid, group_id=group.id
     )
     response = tst_app.get(url)
 
@@ -45,7 +45,7 @@ def test_redirect_when_room_has_not_been_beaten(tmp_db, tst_app):
     question = _build_question(room)
 
     url = tst_app.app.get_url(
-        "room_next_group", room_uuid=room.uuid, group_id=group.id
+        "group_next_room", room_uuid=room.uuid, group_id=group.id
     )
     response = tst_app.get(url)
 
@@ -83,7 +83,7 @@ def test_group_has_won(tmp_db, tst_app):
     GroupRoomScore.bulk_create(group_room_scores)
 
     url = tst_app.app.get_url(
-        "room_next_group", room_uuid=created_rooms[0].uuid, group_id=group.id
+        "group_next_room", room_uuid=created_rooms[0].uuid, group_id=group.id
     )
     response = tst_app.get(url)
     assert response.status_code == 302, "sanity check: got redirected"
@@ -121,7 +121,7 @@ def test_all_rooms_are_beaten(tmp_db, tst_app):
     GroupRoomScore.bulk_create(group_room_scores)
 
     url = tst_app.app.get_url(
-        "room_next_group", room_uuid=created_rooms[0].uuid, group_id=group.id
+        "group_next_room", room_uuid=created_rooms[0].uuid, group_id=group.id
     )
 
     # Since we get to a point where the group didn't beat enough rooms and

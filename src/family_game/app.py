@@ -115,7 +115,7 @@ def create_app() -> Bottle:
 
     @app.get(
         "/room/<room_uuid>/group/<group_id:int>/next-room",
-        name="room_next_group",
+        name="group_next_room",
     )
     def group_next_room(room_uuid: str, group_id: int):
         """Return view with next room

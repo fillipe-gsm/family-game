@@ -99,12 +99,25 @@ def create_app() -> Bottle:
         """
         room = Room.get_by_uuid_or_404(room_uuid)
         group = Group.get_by_id_or_404(group_id)
-
-        # TODO: what to do when there is no unaswered question?
-        unanswered_question = choice(
-            Question.unanswered_questions(room, group)
+        group_room_score, _ = GroupRoomScore.get_or_create(
+            room=room, group=group
         )
 
+        # If room has been beaten, just forward to next one
+        if group_room_score.room_is_beaten_by_group():
+            next_room_url = app.get_url(
+                "group_next_room", group_id=group.id, room_uuid=room.uuid
+            )
+            redirect(next_room_url)
+
+        # In case there are no unanswered questions but the room hasn't been
+        # beaten, it means there are not enough questions, so I must raise an
+        # exception
+        unanswered_questions = Question.unanswered_questions(room, group)
+        if unanswered_questions.count() == 0:
+            raise ValueError("Unbeated room but no questions left")
+
+        unanswered_question = choice(unanswered_questions)
         question_url = app.get_url(
             "room_group_question",
             room_uuid=room_uuid,

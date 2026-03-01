@@ -88,6 +88,35 @@ def create_app() -> Bottle:
         )
 
     @app.get(
+        "/room/<room_uuid>/group/<group_id:int>/question/<question_uuid>",
+        name="room_group_question",
+    )
+    def group_room_question(room_uuid: str, group_id: int, question_uuid: str):
+        room = Room.get_by_uuid_or_404(room_uuid)
+        group = Group.get_by_id_or_404(group_id)
+        group_room_score, _ = GroupRoomScore.get_or_create(
+            room=room, group=group
+        )  # if created, the score comes as zero
+        question = Question.get_by_uuid_or_404(question_uuid)
+
+        # In case this is coming from a redirect after a failed attempt
+        is_invalid_answer = request.query.get("error", 0) == "1"
+        answer_attempt = request.query.get("answer_attempt", "")
+
+        # __import__("ipdb").set_trace()
+        # TODO: The hint should appear only after a while in v2
+        return render(
+            "room_group_question.tpl",
+            title=f"Sala: {room.name}",
+            room=room,
+            group=group,
+            group_room_score=group_room_score,
+            question=question,
+            desired_score_per_room=settings.desired_score_per_room,
+            is_invalid_answer=is_invalid_answer,
+            answer_attempt=answer_attempt,
+        )
+    @app.get(
         "/room/<room_uuid>/group/<group_id:int>/next-question",
         name="room_group_next_question",
     )

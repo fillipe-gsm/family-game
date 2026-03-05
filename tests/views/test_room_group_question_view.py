@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 from family_game.models.group import Group
 from family_game.models.group_room_score import GroupRoomScore
 from family_game.models.question import Question
+from family_game.models.question_group import QuestionGroup
 from family_game.models.room import Room
 
 
@@ -114,3 +115,31 @@ def test_can_skip_question(tmp_db, tst_app):
         question2.title in question_label.text
         or question1.title in question_label.text
     )
+
+
+def test_question_is_already_answered_correctly(tmp_db, tst_app):
+    room = Room.create(name="Bathroom")
+    group = Group.create(name="Red", color="#ff0000")
+
+    correct_answer = "answer"
+    question = _build_question(
+        room, title="title", answer=correct_answer, hint="hint"
+    )
+    QuestionGroup.create(
+        question=question, group=group, answered_correctly=True
+    )
+
+    url = tst_app.app.get_url(
+        "room_group_question",
+        room_uuid=room.uuid,
+        group_id=group.id,
+        question_uuid=question.uuid,
+    )
+    answer_attempt = "AnsweR"  # text capitalization is irrelevant
+    query_params = {"error": 0, "answer_attempt": answer_attempt}
+    encoded_query_params = urlencode(query_params)
+    response = tst_app.get(url + f"?{encoded_query_params}")
+
+    assert "Resposta correta" in response
+    assert answer_attempt in response
+    assert correct_answer in response

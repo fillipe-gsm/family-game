@@ -18,6 +18,19 @@
 </header>
 
 <main class="main">
+	% if answered_correctly:
+	<div class="correct-answer">
+		<h2>Resposta correta!</h2>
+		<ul>
+			<li>Sua resposta: {{ answer_attempt }}</li>
+			<li>Resposta esperada: {{ question.answer }}</li>
+		</ul>
+	</div>
+	<a id="next-question"
+	   href="{{url('room_group_next_question', room_uuid=room.uuid, group_id=group.id)}}"
+	   class="button button--secondary"
+	>Próxima</a>
+	% else:
 	<form class="form"
 	      action="{{url('room_group_question_check', room_uuid=room.uuid, group_id=group.id, question_uuid=question.uuid)}}"
 	      method="post"
@@ -48,4 +61,5 @@
 			{{question.hint}}
 		</div>
 	</details>
+	% end
 </main>

@@ -103,7 +103,10 @@ def create_app() -> Bottle:
         is_invalid_answer = request.query.get("error", 0) == "1"
         answer_attempt = request.query.get("answer_attempt", "")
 
-        # __import__("ipdb").set_trace()
+        question_group, _ = QuestionGroup.get_or_create(
+            question=question, group=group
+        )
+
         # TODO: The hint should appear only after a while in v2
         return render(
             "room_group_question.tpl",
@@ -112,10 +115,12 @@ def create_app() -> Bottle:
             group=group,
             group_room_score=group_room_score,
             question=question,
+            answered_correctly=question_group.answered_correctly,
             desired_score_per_room=settings.desired_score_per_room,
             is_invalid_answer=is_invalid_answer,
             answer_attempt=answer_attempt,
         )
+
     @app.get(
         "/room/<room_uuid>/group/<group_id:int>/next-question",
         name="room_group_next_question",

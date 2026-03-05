@@ -24,3 +24,19 @@ def test_question_group_defaults(tmp_db, question):
     assert not question_group.answered_correctly, (
         "should come False by default"
     )
+
+
+def test_mark_as_completed(tmp_db, question):
+    group = Group.create(name="White", color="#ffffff")
+    question_group = QuestionGroup.create(question=question, group=group)
+
+    assert not question_group.answered_correctly, (
+        "sanity check: stats as not answered by default"
+    )
+
+    question_group.mark_as_completed()
+
+    question_group_again, _ = QuestionGroup.get_or_create(
+        question=question, group=group
+    )
+    assert question_group_again.answered_correctly, "should be completed now"

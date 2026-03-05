@@ -17,3 +17,7 @@ class QuestionGroup(BaseModel):
             f"Question: {self.question}, Group: {self.group}, "
             f"Answered correctly? {self.answered_correctly}"
         )
+
+    def mark_as_completed(self) -> None:
+        self.answered_correctly = True
+        self.save()

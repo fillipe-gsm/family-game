@@ -21,3 +21,7 @@ class GroupRoomScore(BaseModel):
 
     def room_is_beaten_by_group(self) -> bool:
         return self.score >= settings.desired_score_per_room
+
+    def increase_score(self) -> None:
+        self.score += 1
+        self.save()

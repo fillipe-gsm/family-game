@@ -35,3 +35,15 @@ def test_room_is_not_beaten(tmp_db):
     )
 
     assert not group_room_score.room_is_beaten_by_group()
+
+
+def test_increase_score(tmp_db):
+    group = Group.create(name="black", color="#000000")
+    room = Room.create(name="bathroom")
+    group_room_score = GroupRoomScore.create(group=group, room=room)
+
+    assert group_room_score.score == 0, "sanity check: starts as zero"
+    group_room_score.increase_score()
+
+    group_room_score_again = GroupRoomScore.get(group=group, room=room)
+    assert group_room_score_again.score == 1, "score should be increased"

@@ -17,6 +17,7 @@
 		<small>Corra para ser o primeiro a ganhar o prêmio.</small>
 	</div>
 	% end
+	
 	% if group_scores.count() == 0:
 	<p>Grupo {{group.name}} ainda não venceu nenhuma sala.</p>
 	% else:

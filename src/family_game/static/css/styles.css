@@ -76,10 +76,10 @@ a:hover {
 }
 
 .icon-score {
-    mask-image: url("../assets/icons/scoreboard.svg");
+    mask-image: url("../icons/scoreboard.svg");
 }
 .icon-group {
-    mask-image: url("../assets/icons/users-group.svg");
+    mask-image: url("../icons/users-group.svg");
 }
 
 /* Buttons */

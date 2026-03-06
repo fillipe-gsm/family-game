@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from random import choice
 from typing import TYPE_CHECKING
+from urllib.parse import urlencode
 
 from bottle import (
     TEMPLATE_PATH,
@@ -121,6 +122,53 @@ def create_app() -> Bottle:
             answer_attempt=answer_attempt,
         )
 
+    @app.post(
+        "/room/<room_uuid>/group/<group_id:int>/question/<question_uuid>",
+        name="room_group_question_check",
+    )
+    def group_room_question_check(
+        room_uuid: str, group_id: int, question_uuid: str
+    ):
+        question = Question.get_by_uuid_or_404(question_uuid)
+        user_answer = request.forms.answer
+
+        if not _check_answer(question.answer, user_answer):
+            # In case of wrong answer, redirect pointing it had an error
+            query_params = {"error": 1, "answer_attempt": user_answer}
+            encoded_query_params = urlencode(query_params)
+            question_url = app.get_url(
+                "room_group_question",
+                room_uuid=room_uuid,
+                group_id=group_id,
+                question_uuid=question_uuid,
+            )
+            redirect(question_url + f"?{encoded_query_params}")
+
+        # Answer is correct, so increase the score and mark the question as
+        # answered correctly
+        room = Room.get_by_uuid_or_404(room_uuid)
+        group = Group.get_by_id_or_404(group_id)
+
+        question_group, _ = QuestionGroup.get_or_create(
+            question=question, group=group
+        )
+        question_group.mark_as_completed()
+
+        group_room_score, _ = GroupRoomScore.get_or_create(
+            room=room, group=group
+        )
+        group_room_score.increase_score()
+
+        query_params = {"error": 0, "answer_attempt": user_answer}
+        encoded_query_params = urlencode(query_params)
+        question_url = app.get_url(
+            "room_group_question",
+            room_uuid=room_uuid,
+            group_id=group_id,
+            question_uuid=question_uuid,
+        )
+        redirect(question_url + f"?{encoded_query_params}")
+
     @app.get(
         "/room/<room_uuid>/group/<group_id:int>/next-question",
         name="room_group_next_question",
@@ -212,6 +260,12 @@ def create_app() -> Bottle:
         )
 
     return app
+
+
+def _check_answer(correct_answer: str, user_answer: str) -> bool:
+    """Check if the provided answer is correct or correct enough"""
+    handled_user_answer = user_answer.lower().strip()
+    return correct_answer.lower() == handled_user_answer
 
 
 if __name__ == "__main__":

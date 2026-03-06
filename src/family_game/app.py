@@ -33,7 +33,15 @@ TEMPLATE_PATH.append(str(BASE_DIR / "templates"))
 
 def init_db() -> None:
     db.init(settings.database_name)
-    db.create_tables([Group, Room])
+    db.create_tables(
+        [
+            Group,
+            GroupRoomScore,
+            Question,
+            QuestionGroup,
+            Room,
+        ]
+    )
 
 
 def create_app() -> Bottle:

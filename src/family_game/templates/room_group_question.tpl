@@ -20,15 +20,15 @@
 <main class="main">
 	% if answered_correctly:
 	<div class="correct-answer">
-		<h2>Resposta correta!</h2>
-		<ul>
+		<h2 class="correct-answer__header">Resposta correta!</h2>
+		<ul class="correct-answer__attempts">
 			<li>Sua resposta: {{ answer_attempt }}</li>
 			<li>Resposta esperada: {{ question.answer }}</li>
 		</ul>
 	</div>
 	<a id="next-question"
 	   href="{{url('room_group_next_question', room_uuid=room.uuid, group_id=group.id)}}"
-	   class="button button--secondary"
+	   class="button button--primary"
 	>Próxima</a>
 	% else:
 	<form class="form"

@@ -223,5 +223,10 @@ a:hover {
 
 .correct-answer {
     margin-bottom: var(--margin-bottom);
+}
+.correct-answer__header {
     text-align: center;
+}
+.correct-answer__attempts {
+    text-align: left;
 }

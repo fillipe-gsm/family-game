@@ -24,7 +24,7 @@ def test_get_group_by_id(tmp_db):
 
 def test_get_group_by_id__non_existing_group(tmp_db):
     with pytest.raises(HTTPError):
-        Group.get_by_id_or_404("non-existing-id")
+        Group.get_by_id_or_404(-1)
 
 
 def test_get_on_going_group_scores(tmp_db):

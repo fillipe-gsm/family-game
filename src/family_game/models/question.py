@@ -24,7 +24,7 @@ class Question(BaseModel):
         return f"Room: {self.room}, Title={self.title}"
 
     @staticmethod
-    def get_by_uuid_or_404(question_uuid: str) -> Question:
+    def get_by_uuid_or_404(question_uuid: str) -> Question | None:
         """Get a question by uuid or raise an 404 error"""
         try:
             return Question.get(Question.uuid == question_uuid)

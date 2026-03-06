@@ -15,7 +15,7 @@ class Group(BaseModel):
         return f"name={self.name}; color={self.color}"
 
     @staticmethod
-    def get_by_id_or_404(group_id: str) -> Group:
+    def get_by_id_or_404(group_id: int) -> Group | None:
         """Get a group by id or raise an 404 error"""
         try:
             return Group.get(Group.id == group_id)

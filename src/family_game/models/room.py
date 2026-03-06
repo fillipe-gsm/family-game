@@ -22,7 +22,7 @@ class Room(BaseModel):
         return f"name={self.name}; uuid={self.uuid}"
 
     @staticmethod
-    def get_by_uuid_or_404(room_uuid: str) -> Room:
+    def get_by_uuid_or_404(room_uuid: str) -> Room | None:
         """Get a room by uuid or raise an 404 error"""
         try:
             return Room.get(Room.uuid == room_uuid)
@@ -30,7 +30,7 @@ class Room(BaseModel):
             abort(404)
 
     @staticmethod
-    def unbeated_rooms_by_group(group: Group):
+    def unbeated_rooms_by_group(group: Group) -> pw.ModelSelect:
         """Filter out all rooms that were beaten by a given group"""
         # Local import to prevent circular imports
         from family_game.models.group_room_score import GroupRoomScore

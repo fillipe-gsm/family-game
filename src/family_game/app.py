@@ -67,7 +67,7 @@ def create_app() -> Bottle:
     @app.route("/group/<group_id:int>", name="group")
     def group_url(group_id: int):
         """Shows current data about group"""
-        group = Group.get_by_id_or_404(group_id)
+        group: Group = Group.get_by_id_or_404(group_id)
 
         return render(
             "group.tpl",
@@ -129,7 +129,7 @@ def create_app() -> Bottle:
     def group_room_question_check(
         room_uuid: str, group_id: int, question_uuid: str
     ):
-        question = Question.get_by_uuid_or_404(question_uuid)
+        question: Question = Question.get_by_uuid_or_404(question_uuid)
         user_answer = request.forms.answer
 
         if not _check_answer(question.answer, user_answer):
@@ -146,8 +146,8 @@ def create_app() -> Bottle:
 
         # Answer is correct, so increase the score and mark the question as
         # answered correctly
-        room = Room.get_by_uuid_or_404(room_uuid)
-        group = Group.get_by_id_or_404(group_id)
+        room: Room = Room.get_by_uuid_or_404(room_uuid)
+        group: Group = Group.get_by_id_or_404(group_id)
 
         question_group, _ = QuestionGroup.get_or_create(
             question=question, group=group
@@ -179,8 +179,8 @@ def create_app() -> Bottle:
         and return a random one.
         Notice later it simply redirects to the `room_group_question` route.
         """
-        room = Room.get_by_uuid_or_404(room_uuid)
-        group = Group.get_by_id_or_404(group_id)
+        room: Room = Room.get_by_uuid_or_404(room_uuid)
+        group: Group = Group.get_by_id_or_404(group_id)
         group_room_score, _ = GroupRoomScore.get_or_create(
             room=room, group=group
         )
@@ -219,8 +219,8 @@ def create_app() -> Bottle:
         If so, return the view showing a hint to a next unbeated room.
         Otherwise, redirect to a next question
         """
-        room = Room.get_by_uuid_or_404(room_uuid)
-        group = Group.get_by_id_or_404(group_id)
+        room: Room = Room.get_by_uuid_or_404(room_uuid)
+        group: Group = Group.get_by_id_or_404(group_id)
 
         if group.has_won():
             group_url = app.get_url("group", group_id=group.id)

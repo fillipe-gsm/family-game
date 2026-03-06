@@ -17,6 +17,9 @@
 		<small>Corra para ser o primeiro a ganhar o prêmio.</small>
 	</div>
 	% end
+	% if group_scores.count() == 0:
+	<p>Grupo {{group.name}} ainda não venceu nenhuma sala.</p>
+	% else:
 	<!-- Show only the scores for the rooms that have nonzero score, otherwise they would know which rooms to go next -->
 	<p>Pontuação:</p>
 	<ul>
@@ -24,4 +27,5 @@
 		<li>{{group_score.room.name}}: {{group_score.score}}/{{desired_score_per_room}}</li>
 		% end
 	</ul>
+	% end
 </main>

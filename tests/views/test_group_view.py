@@ -66,3 +66,13 @@ def test_group_has_won(tmp_db, tst_app):
         "sanity check: we have a congratulations container"
     )
     assert group.name in win_alert_container.text
+
+
+def test_group_has_no_score(tmp_db, tst_app):
+    group = Group.create(name="yyyyyyy_white_yyyyyyy", color="#ffffff")
+    # room = Room.create(name="Bathroom")
+
+    url = tst_app.app.get_url("group", group_id=group.id)
+    response = tst_app.get(url)
+
+    assert f"Grupo {group.name} ainda não venceu nenhuma sala" in response

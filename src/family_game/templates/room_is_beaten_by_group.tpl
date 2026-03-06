@@ -15,9 +15,9 @@
 </header>
 
 <main class="main">
-	<p>
-		Parabéns, você venceu o quarto {{ room.name }}!
-	</p>
+	<h2>
+		Parabéns, você venceu a sala "{{ room.name }}"!
+	</h2>
 	<details class="hint">
 		<summary class="hint__title">Dica para o próximo quarto</summary>
 		<div class="hint__body">

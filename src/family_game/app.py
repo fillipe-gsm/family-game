@@ -93,7 +93,11 @@ def create_app() -> Bottle:
         room = Room.get_by_uuid_or_404(room_uuid)
 
         return render(
-            "room.tpl", title=room.name, groups=groups, no_groups=no_groups
+            "room.tpl",
+            title=room.name,
+            groups=groups,
+            no_groups=no_groups,
+            room=room,
         )
 
     @app.get(

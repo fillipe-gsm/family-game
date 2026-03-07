@@ -23,6 +23,7 @@ from family_game.models.question import Question
 from family_game.models.question_group import QuestionGroup
 from family_game.models.room import Room
 from family_game.views.group_view import group_view
+from family_game.views.room_view import room_view
 
 if TYPE_CHECKING:
     from bottle import HTTPError
@@ -72,19 +73,8 @@ def create_app() -> Bottle:
         return group_view(app, group_id)
 
     @app.route("/room/<room_uuid>", name="room")
-    def room_url(room_uuid: str):
-        groups = Group.select()
-        no_groups = groups.count() == 0
-
-        room = Room.get_by_uuid_or_404(room_uuid)
-
-        return render(
-            "room.tpl",
-            title=room.name,
-            groups=groups,
-            no_groups=no_groups,
-            room=room,
-        )
+    def room_route(room_uuid: str):
+        return room_view(app, room_uuid)
 
     @app.get(
         "/room/<room_uuid>/group/<group_id:int>/question/<question_uuid>",

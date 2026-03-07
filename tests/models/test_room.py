@@ -73,3 +73,16 @@ def test_no_unbeated_rooms_by_group(tmp_db):
 
     unbeated_rooms = set(Room.unbeated_rooms_by_group(group))
     assert unbeated_rooms == set(), "no rooms are left unbeaten"
+
+
+def test_get_absolute_url_qr_code(tmp_db, tst_app, tmp_path):
+    room = Room.create(name="Bathroom")
+
+    img = room.get_absolute_url_qr_code(tst_app.app)
+
+    file_path = tmp_path / "image.png"
+    img.save(file_path)
+
+    # I cannot do much better than just checking the file has been created as
+    # I cannot read the qr-code
+    assert file_path.exists()

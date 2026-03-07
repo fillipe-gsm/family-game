@@ -3,14 +3,12 @@ from __future__ import annotations
 from pathlib import Path
 from random import choice
 from typing import TYPE_CHECKING
-from urllib.parse import urlencode
 
 from bottle import (
     TEMPLATE_PATH,
     Bottle,
     hook,
     redirect,
-    request,
     static_file,
     template,
 )
@@ -23,6 +21,9 @@ from family_game.models.group_room_score import GroupRoomScore
 from family_game.models.question import Question
 from family_game.models.question_group import QuestionGroup
 from family_game.models.room import Room
+from family_game.views.group_room_next_question_view import (
+    group_room_next_question_view,
+)
 from family_game.views.group_room_question_check_view import (
     group_room_question_check_view,
 )
@@ -111,34 +112,7 @@ def create_app() -> Bottle:
         and return a random one.
         Notice later it simply redirects to the `room_group_question` route.
         """
-        room: Room = Room.get_by_uuid_or_404(room_uuid)
-        group: Group = Group.get_by_id_or_404(group_id)
-        group_room_score, _ = GroupRoomScore.get_or_create(
-            room=room, group=group
-        )
-
-        # If room has been beaten, just forward to next one
-        if group_room_score.room_is_beaten_by_group():
-            next_room_url = app.get_url(
-                "group_next_room", group_id=group.id, room_uuid=room.uuid
-            )
-            redirect(next_room_url)
-
-        # In case there are no unanswered questions but the room hasn't been
-        # beaten, it means there are not enough questions, so I must raise an
-        # exception
-        unanswered_questions = Question.unanswered_questions(room, group)
-        if unanswered_questions.count() == 0:
-            raise ValueError("Unbeated room but no questions left")
-
-        unanswered_question = choice(unanswered_questions)
-        question_url = app.get_url(
-            "room_group_question",
-            room_uuid=room_uuid,
-            group_id=group_id,
-            question_uuid=unanswered_question.uuid,
-        )
-        redirect(question_url)
+        return group_room_next_question_view(app, room_uuid, group_id)
 
     @app.get(
         "/room/<room_uuid>/group/<group_id:int>/next-room",

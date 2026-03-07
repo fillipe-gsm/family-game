@@ -14,6 +14,7 @@ from bottle import (
     static_file,
     template,
 )
+from waitress import serve
 
 from config import settings
 from family_game.models.base_model import db
@@ -235,4 +236,5 @@ def _check_answer(correct_answer: str, user_answer: str) -> bool:
 if __name__ == "__main__":
     app = create_app()
     init_db()
-    app.run(debug=True)
+    # app.run(debug=True, host="0.0.0.0")
+    serve(app, host="0.0.0.0", port=8080)

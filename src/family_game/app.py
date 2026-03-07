@@ -47,12 +47,6 @@ def init_db() -> None:
 def create_app() -> Bottle:
     app = Bottle()
 
-    def render(tpl_name: str, **context):
-        """Include required functions in the templating system"""
-        # We should be able to call named urls via `url` function
-        context["url"] = app.get_url
-        return template(tpl_name, **context)
-
     @hook("before_request")
     def _connect_db():
         db.connect()

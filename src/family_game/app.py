@@ -22,6 +22,7 @@ from family_game.models.group_room_score import GroupRoomScore
 from family_game.models.question import Question
 from family_game.models.question_group import QuestionGroup
 from family_game.models.room import Room
+from family_game.views.group_view import group_view
 
 if TYPE_CHECKING:
     from bottle import HTTPError
@@ -67,17 +68,8 @@ def create_app() -> Bottle:
         return template("error404.tpl")
 
     @app.route("/group/<group_id:int>", name="group")
-    def group_url(group_id: int):
-        """Shows current data about group"""
-        group: Group = Group.get_by_id_or_404(group_id)
-
-        return render(
-            "group.tpl",
-            title=group.name,
-            group=group,
-            group_scores=group.on_going_group_scores(),
-            desired_score_per_room=settings.desired_score_per_room,
-        )
+    def group_route(group_id: int):
+        return group_view(app, group_id)
 
     @app.route("/room/<room_uuid>", name="room")
     def room_url(room_uuid: str):

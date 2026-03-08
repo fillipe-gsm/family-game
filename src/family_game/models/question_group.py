@@ -21,3 +21,14 @@ class QuestionGroup(BaseModel):
     def mark_as_completed(self) -> None:
         self.answered_correctly = True
         self.save()
+
+    @staticmethod
+    def group_score(group: Group) -> int:
+        result = (
+            QuestionGroup
+            .select(pw.fn.SUM(QuestionGroup.answered_correctly))
+            .where(QuestionGroup.group == group)
+            .scalar()
+        )
+
+        return result or 0

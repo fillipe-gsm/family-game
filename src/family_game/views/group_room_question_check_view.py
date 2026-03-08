@@ -44,7 +44,13 @@ def group_room_question_check_view(
     question_group.mark_as_completed()
 
     group_room_score, _ = GroupRoomScore.get_or_create(room=room, group=group)
-    group_room_score.increase_score()
+    # FIXME: Alright, I just noticed that this information is redundant as I
+    # should query the score from `QuestionGroup`, so I'll need to remain this
+    # info anyway
+    # Also, this is required as apparently, if I can simply resend the POST
+    # request, I can increase the score in double
+    group_room_score.score = QuestionGroup.group_score(group)
+    group_room_score.save()
 
     query_params = {"error": 0, "answer_attempt": user_answer}
     encoded_query_params = urlencode(query_params)

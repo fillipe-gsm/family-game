@@ -113,7 +113,7 @@ a:hover {
 }
 
 .main {
-    height: 100vh;
+    height: calc(100vh - var(--clickable-size));
     width: 90%;
     margin: 0 auto;
 

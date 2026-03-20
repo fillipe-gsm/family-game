@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -32,6 +33,8 @@ from family_game.views.room_view import room_view
 
 if TYPE_CHECKING:
     from bottle import HTTPError
+
+logger = logging.getLogger("waitress")
 
 BASE_DIR = Path(__file__).parent
 # Append the path where the templates are
@@ -133,4 +136,6 @@ if __name__ == "__main__":
     app = create_app()
     init_db()
     # app.run(debug=True, host="0.0.0.0")
-    serve(app, host="0.0.0.0", port=8080)
+    logger.setLevel(logging.INFO)
+    # serve(app, host="0.0.0.0", port=8080)
+    serve(app, host="localhost", port=8080)
